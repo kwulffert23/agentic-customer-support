@@ -74,7 +74,24 @@ def deploy_agent(
         )
 
     try:
-        # deploy agent
+        # if this exact (model, version, endpoint) is already deployed, skip
+        # the agents.deploy() call -- it would fail with a name collision.
+        existing = next(
+            (
+                d
+                for d in agents.get_deployments(model_name=uc_model_name)
+                if d.endpoint_name == deployment_name
+                and str(d.model_version) == str(model_version)
+            ),
+            None,
+        )
+        if existing is not None:
+            logger.info(
+                f"{uc_model_name} v{model_version} is already deployed to "
+                f"{deployment_name}; skipping agents.deploy()"
+            )
+            return existing
+
         logger.info("Starting deployment...")
 
         deploy_kwargs = {
