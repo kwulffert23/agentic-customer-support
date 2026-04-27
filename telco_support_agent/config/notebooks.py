@@ -26,6 +26,7 @@ class RunEvalsConfig(BaseModel):
         from telco_support_agent.config.schemas import UCConfig
 
         return UCConfig(
+            data_catalog=self.uc_catalog,
             agent_catalog=self.uc_catalog,
             agent_schema=self.agent_schema,
             data_schema="gold",
@@ -74,6 +75,7 @@ class LogRegisterConfig(BaseModel):
         from telco_support_agent.config.schemas import UCConfig
 
         return UCConfig(
+            data_catalog=self.uc_catalog,
             agent_catalog=self.uc_catalog,
             agent_schema=self.agent_schema,
             data_schema=self.data_schema,
@@ -138,6 +140,7 @@ Please test various query types and provide feedback on response quality."""
         from telco_support_agent.config.schemas import UCConfig
 
         return UCConfig(
+            data_catalog=self.uc_catalog,
             agent_catalog=self.uc_catalog,
             agent_schema=self.agent_schema,
             data_schema="gold",  # data schema not used in deployment

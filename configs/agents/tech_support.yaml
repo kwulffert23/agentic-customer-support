@@ -2,9 +2,8 @@ name: Tech Support Agent
 description: Handles technical support queries using knowledge base articles and historical support tickets
 
 llm:
-   endpoint: dbdemos-openai-gpt4
+   endpoint: databricks-claude-sonnet-4-6
    params:
-      temperature: 0.01
       max_tokens: 1024
 
 system_prompt: |

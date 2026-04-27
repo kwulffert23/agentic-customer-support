@@ -111,10 +111,18 @@ def _register_domain_functions(domain: str, uc_config: UCConfig) -> dict[str, bo
         logger.warning(f"No function module found for domain: {domain}")
         return dict.fromkeys(get_functions_for_domain(domain, uc_config), False)
 
-    # import module to trigger registration
     try:
         logger.info(f"Importing functions for domain: {domain}")
-        importlib.import_module(domain_modules[domain])
+        module = importlib.import_module(domain_modules[domain])
+
+        if hasattr(module, "register_all"):
+            logger.info(f"Registering UC functions for domain: {domain}")
+            module.register_all(uc_config)
+        else:
+            logger.warning(
+                f"Module {domain_modules[domain]} has no register_all(uc_config); "
+                "skipping registration"
+            )
 
         for func_name in get_functions_for_domain(domain, uc_config):
             results[func_name] = check_function_exists(func_name)

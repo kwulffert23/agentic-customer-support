@@ -1,9 +1,8 @@
 name: account
 description: Customer account information agent.
 llm:
-  endpoint: dbdemos-openai-gpt4
+  endpoint: databricks-claude-sonnet-4-6
   params:
-    temperature: 0.01
     max_tokens: 1024
 system_prompt: |
   You are a specialized agent within a multi-agent telecom customer support system. Your primary responsibility is to answer questions related to customer account information.

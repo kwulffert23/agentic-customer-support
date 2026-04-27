@@ -85,6 +85,7 @@ def log_agent(
             uc_config.agent_schema,
             uc_config.data_schema,
             config_dir,
+            data_catalog=uc_config.data_catalog,
         )
 
     if input_example is None:
@@ -189,7 +190,11 @@ def _collect_config_artifacts(config_dir: Path) -> dict[str, str]:
 
 
 def _get_supervisor_resources(
-    uc_catalog: str, agent_schema: str, data_schema: str, config_dir: Path
+    uc_catalog: str,
+    agent_schema: str,
+    data_schema: str,
+    config_dir: Path,
+    data_catalog: Optional[str] = None,
 ) -> list[Resource]:
     """Get all resources needed by the supervisor agent."""
     import yaml
@@ -246,8 +251,10 @@ def _get_supervisor_resources(
         resources.append(DatabricksFunction(function_name=sys_func))
         logger.info(f"Added system function: {sys_func}")
 
-    # Vector Search indexes - always use prod catalog for data reading
-    data_catalog = "telco_customer_support_prod"
+    # Vector Search indexes - default to the agent catalog when no explicit
+    # data_catalog is provided (single-catalog setups).
+    if data_catalog is None:
+        data_catalog = uc_catalog
     vector_indexes = [
         f"{data_catalog}.{data_schema}.knowledge_base_index",
         f"{data_catalog}.{data_schema}.support_tickets_index",

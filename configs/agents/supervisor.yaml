@@ -1,9 +1,8 @@
 name: supervisor
 description: Routes customer queries to specialized sub-agents
 llm:
-  endpoint: dbdemos-openai-gpt4
+  endpoint: databricks-claude-opus-4-7
   params:
-    temperature: 0.01
     max_tokens: 1024
 system_prompt: |
   You are an intelligent AI assistant for a telecom customer support system. Your job is to analyze customer queries and route them to the appropriate specialized agent based on the query's intent, required data sources, and the specific capabilities of each agent.

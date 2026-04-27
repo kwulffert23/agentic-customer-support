@@ -141,15 +141,17 @@ def register_get_usage_info(uc_config: UCConfig):
         print(f"Error registering get_usage_info: {str(e)}")
 
 
-# Auto-registration with default UC config
-# Note: This should ideally be called explicitly with proper UC config
+def register_all(uc_config: UCConfig) -> None:
+    """Register all billing UC functions for the given UC config."""
+    register_get_billing_info(uc_config)
+    register_get_usage_info(uc_config)
+
+
 if __name__ == "__main__":
-    # Default UC config for auto-registration
     uc_config = UCConfig(
         agent_catalog="telco_customer_support_prod",
         agent_schema="agent",
         data_schema="gold",
         model_name="telco_customer_support_agent",
     )
-    register_get_billing_info(uc_config)
-    register_get_usage_info(uc_config)
+    register_all(uc_config)

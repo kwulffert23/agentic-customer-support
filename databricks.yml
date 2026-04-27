@@ -1,3 +1,5 @@
+# CLI: use a profile whose `host` matches workspace.host below, e.g.
+#   databricks bundle deploy -t dev --profile fe-vm-azure
 bundle:
   name: telco-support-agent
 
@@ -41,12 +43,13 @@ variables:
     default: ""
 
 permissions:
+  # Deploy identity (required for consistent bundle folder ACLs).
+  # Workspace-specific groups/SPs removed — they are not present on all workspaces (404 on deploy).
+  # Re-add e.g. telco-customer-support group_name / service_principal_name for org CI workspaces.
   - level: CAN_MANAGE
-    group_name: telco-customer-support
+    user_name: kyra.wulffert@databricks.com
   - level: CAN_VIEW
     group_name: users
-  - level: CAN_MANAGE
-    service_principal_name: fc51b87a-e4da-47a9-820e-deb6c056ec8b
 
 include:
   - ./resources/**/*.yml
@@ -56,16 +59,14 @@ targets:
     mode: development
     default: true
     workspace:
-      host: https://e2-demo-west.cloud.databricks.com
+      host: https://adb-7405608427441525.5.azuredatabricks.net
     variables:
       disable_tools: ""
       
   staging:
     default: false
     workspace:
-      host: https://e2-demo-west.cloud.databricks.com
-    run_as:
-      service_principal_name: fc51b87a-e4da-47a9-820e-deb6c056ec8b
+      host: https://adb-7405608427441525.5.azuredatabricks.net
     variables:
       scale_to_zero_enabled: true
       disable_tools: get_usage_info
@@ -73,9 +74,7 @@ targets:
   prod:
     default: false
     workspace:
-      host: https://e2-demo-west.cloud.databricks.com
-    run_as:
-      service_principal_name: fc51b87a-e4da-47a9-820e-deb6c056ec8b
+      host: https://adb-7405608427441525.5.azuredatabricks.net
     variables:
       workload_size: Small
       scale_to_zero_enabled: false
