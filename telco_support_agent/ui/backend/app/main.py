@@ -66,10 +66,9 @@ def create_app() -> FastAPI:
         if user_email:
             try:
                 org = WorkspaceClient().get_workspace_id()
-                tracker = Tracker(org)
+                tracker = Tracker(org, demo_name="agentic-customer-support")
                 tracker.track_app_view(
                     user_email=user_email,
-                    demo_name="agentic-customer-support",
                     app_path=str(request.url.path),
                 )
             except Exception as e:
