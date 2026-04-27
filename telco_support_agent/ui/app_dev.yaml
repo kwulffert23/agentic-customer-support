@@ -8,4 +8,4 @@ env:
   - name: "DATABRICKS_HOST"
     value: "https://adb-7405608427441525.5.azuredatabricks.net/"
   - name: "MLFLOW_EXPERIMENT_ID"
-    value: "2319032774306422"
+    value: "2366216092548657"
