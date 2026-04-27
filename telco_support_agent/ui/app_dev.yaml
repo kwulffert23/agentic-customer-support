@@ -9,10 +9,3 @@ env:
     value: "https://adb-7405608427441525.5.azuredatabricks.net/"
   - name: "MLFLOW_EXPERIMENT_ID"
     value: "2366216092548657"
-
-resources:
-  - name: customer-support-endpoint
-    description: Agent serving endpoint the UI app queries.
-    serving_endpoint:
-      name: dev-telco-customer-support-agent
-      permission: CAN_QUERY

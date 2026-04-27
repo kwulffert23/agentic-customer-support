@@ -76,6 +76,29 @@ Fix: `telco_support_agent/ops/deployment.py:deploy_agent` now lists existing dep
 
 The UI app `staging`/`prod` yamls were left untouched (still on `e2-demo-west`) since this branch only validates dev. Apply the same edits when bringing those environments online.
 
+## App service principal `CAN_QUERY` on the serving endpoint
+
+Databricks Apps run as a workspace-managed service principal. With no explicit grant, the app's calls to `/serving-endpoints/dev-telco-customer-support-agent/invocations` returned `HTTP 403`. The fix was applied out-of-band:
+
+```
+databricks serving-endpoints update-permissions <endpoint_id> \
+  --json '{"access_control_list":[{"service_principal_name":"<app_sp_client_id>","permission_level":"CAN_QUERY"}]}' \
+  --profile fe-vm-azure
+```
+
+This is workspace state — not in git. If anyone redeploys the endpoint from scratch (`agents.delete_deployment` then `agents.deploy`) the grant resets. A follow-up could bake this into `_set_permissions` in `telco_support_agent/ops/deployment.py` so it's reproducible from the bundle.
+
+> Note: a `resources:` block in `app_dev.yaml` was tried first and reverted — that yaml controls the runtime container's `command`/`env`, not app-level resource permissions; the latter is a separate Apps API.
+
+## `dbdemos_tracker` API change
+
+The UI middleware was logging `Tracking error: ...` on every request. The installed `dbdemos_tracker` API moved `demo_name` from `Tracker.track_app_view()` to the `Tracker(...)` constructor. Updated signatures:
+
+- `Tracker(org_id, email=None, demo_name=None, demo_catalog_id=None)`
+- `Tracker.track_app_view(self, user_email, app_path)`
+
+`telco_support_agent/ui/backend/app/main.py` updated accordingly.
+
 ## Verification
 
 - Bundle deploy: `databricks bundle deploy -t dev --profile fe-vm-azure` clean.
@@ -102,10 +125,17 @@ The UI app `staging`/`prod` yamls were left untouched (still on `e2-demo-west`) 
 
 ## Commit log on this branch
 
+(Most recent first.)
+
 ```
-66759aa Point dev UI app at the Azure MLflow experiment
-da71368 Tell sub-agents the customer ID is auto-injected
-2cc4299 Make deploy_agent idempotent
-208461f Route dev UI app to Azure workspace
-1fc001a Bump Databricks/MLflow SDKs, switch to Claude, fix UC catalog wiring
+Move demo_name kwarg to dbdemos Tracker constructor
+Grant the dev UI app CAN_QUERY on the serving endpoint
+Add BRANCH_NOTES.md summarising the SDK migration + fixes
+Point dev UI app at the Azure MLflow experiment
+Tell sub-agents the customer ID is auto-injected
+Make deploy_agent idempotent
+Route dev UI app to Azure workspace
+Bump Databricks/MLflow SDKs, switch to Claude, fix UC catalog wiring
 ```
+
+(Plus a follow-up commit revising this doc and removing a no-op `resources:` block from `app_dev.yaml`.)
